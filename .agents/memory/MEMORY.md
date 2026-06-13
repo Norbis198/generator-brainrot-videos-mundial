@@ -1,0 +1,2 @@
+- [AI Provider Architecture](ai-provider-arch.md) — provider-agnostic layer; all calls go through getAIProvider(); MockProvider is default when no keys
+- [OpenAI JSON Object Constraint](openai-json-object.md) — json_object mode requires root object; arrays must be wrapped as {"ideas":[...]} or {"packs":[...]}
