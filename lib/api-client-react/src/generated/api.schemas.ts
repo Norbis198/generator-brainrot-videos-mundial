@@ -17,6 +17,34 @@ export interface GenerateInput {
   input: string;
 }
 
+export interface BatchInput {
+  /**
+     * Football idea to generate variations for
+     * @minLength 3
+     */
+  input: string;
+  /**
+     * Number of variations to generate
+     * @minimum 1
+     * @maximum 20
+     */
+  count: number;
+}
+
+export interface IdeasInput {
+  /**
+     * Football topic to generate ideas for
+     * @minLength 2
+     */
+  topic: string;
+  /**
+     * Number of ideas to generate
+     * @minimum 1
+     * @maximum 50
+     */
+  count: number;
+}
+
 export interface PromptVariant {
   /** Variant type identifier */
   type: string;
@@ -43,6 +71,31 @@ export interface ContentPack {
   status: string;
   /** @nullable */
   message?: string | null;
+}
+
+export interface BatchPackItem {
+  title: string;
+  hook: string;
+  hashtags: string[];
+  promptVariants: PromptVariant[];
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  viralScore: number;
+  rankExplanation: string;
+}
+
+export interface BatchResult {
+  input: string;
+  count: number;
+  packs: BatchPackItem[];
+}
+
+export interface IdeasResult {
+  topic: string;
+  count: number;
+  ideas: string[];
 }
 
 export interface HistoryEntry {

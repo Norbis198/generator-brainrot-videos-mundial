@@ -53,6 +53,66 @@ export const GenerateContentResponse = zod.object({
 
 
 /**
+ * Generates N unique content pack variations for a single football idea
+ * @summary Generate multiple content pack variations
+ */
+export const generateBatchBodyInputMin = 3;
+
+export const generateBatchBodyCountMax = 20;
+
+
+
+export const GenerateBatchBody = zod.object({
+  "input": zod.string().min(generateBatchBodyInputMin).describe('Football idea to generate variations for'),
+  "count": zod.number().min(1).max(generateBatchBodyCountMax).describe('Number of variations to generate')
+})
+
+export const generateBatchResponsePacksItemViralScoreMin = 0;
+export const generateBatchResponsePacksItemViralScoreMax = 100;
+
+
+
+export const GenerateBatchResponse = zod.object({
+  "input": zod.string(),
+  "count": zod.number(),
+  "packs": zod.array(zod.object({
+  "title": zod.string(),
+  "hook": zod.string(),
+  "hashtags": zod.array(zod.string()),
+  "promptVariants": zod.array(zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+})),
+  "viralScore": zod.number().min(generateBatchResponsePacksItemViralScoreMin).max(generateBatchResponsePacksItemViralScoreMax),
+  "rankExplanation": zod.string()
+}))
+})
+
+
+/**
+ * Generates N unique viral football short-form video ideas for a topic
+ * @summary Generate viral football short ideas
+ */
+export const generateIdeasBodyTopicMin = 2;
+
+export const generateIdeasBodyCountMax = 50;
+
+
+
+export const GenerateIdeasBody = zod.object({
+  "topic": zod.string().min(generateIdeasBodyTopicMin).describe('Football topic to generate ideas for'),
+  "count": zod.number().min(1).max(generateIdeasBodyCountMax).describe('Number of ideas to generate')
+})
+
+export const GenerateIdeasResponse = zod.object({
+  "topic": zod.string(),
+  "count": zod.number(),
+  "ideas": zod.array(zod.string())
+})
+
+
+/**
  * Returns the last 10 generated content packs
  * @summary Get generation history
  */

@@ -20,12 +20,16 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  BatchInput,
+  BatchResult,
   ClearResult,
   ContentPack,
   ErrorResponse,
   GenerateInput,
   HealthStatus,
-  HistoryEntry
+  HistoryEntry,
+  IdeasInput,
+  IdeasResult
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -188,6 +192,150 @@ export const useGenerateContent = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getGenerateContentMutationOptions(options));
+    }
+
+export const getGenerateBatchUrl = () => {
+
+
+
+
+  return `/api/generate-batch`
+}
+
+/**
+ * Generates N unique content pack variations for a single football idea
+ * @summary Generate multiple content pack variations
+ */
+export const generateBatch = async (batchInput: BatchInput, options?: RequestInit): Promise<BatchResult> => {
+
+  return customFetch<BatchResult>(getGenerateBatchUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      batchInput,)
+  }
+);}
+
+
+
+
+export const getGenerateBatchMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateBatch>>, TError,{data: BodyType<BatchInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateBatch>>, TError,{data: BodyType<BatchInput>}, TContext> => {
+
+const mutationKey = ['generateBatch'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateBatch>>, {data: BodyType<BatchInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateBatch(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateBatchMutationResult = NonNullable<Awaited<ReturnType<typeof generateBatch>>>
+    export type GenerateBatchMutationBody = BodyType<BatchInput>
+    export type GenerateBatchMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Generate multiple content pack variations
+ */
+export const useGenerateBatch = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateBatch>>, TError,{data: BodyType<BatchInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateBatch>>,
+        TError,
+        {data: BodyType<BatchInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateBatchMutationOptions(options));
+    }
+
+export const getGenerateIdeasUrl = () => {
+
+
+
+
+  return `/api/generate-ideas`
+}
+
+/**
+ * Generates N unique viral football short-form video ideas for a topic
+ * @summary Generate viral football short ideas
+ */
+export const generateIdeas = async (ideasInput: IdeasInput, options?: RequestInit): Promise<IdeasResult> => {
+
+  return customFetch<IdeasResult>(getGenerateIdeasUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      ideasInput,)
+  }
+);}
+
+
+
+
+export const getGenerateIdeasMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateIdeas>>, TError,{data: BodyType<IdeasInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateIdeas>>, TError,{data: BodyType<IdeasInput>}, TContext> => {
+
+const mutationKey = ['generateIdeas'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateIdeas>>, {data: BodyType<IdeasInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateIdeas(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateIdeasMutationResult = NonNullable<Awaited<ReturnType<typeof generateIdeas>>>
+    export type GenerateIdeasMutationBody = BodyType<IdeasInput>
+    export type GenerateIdeasMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Generate viral football short ideas
+ */
+export const useGenerateIdeas = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateIdeas>>, TError,{data: BodyType<IdeasInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateIdeas>>,
+        TError,
+        {data: BodyType<IdeasInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateIdeasMutationOptions(options));
     }
 
 export const getGetHistoryUrl = () => {

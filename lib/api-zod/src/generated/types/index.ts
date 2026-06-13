@@ -6,10 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './batchInput';
+export * from './batchPackItem';
+export * from './batchResult';
 export * from './clearResult';
 export * from './contentPack';
 export * from './errorResponse';
 export * from './generateInput';
 export * from './healthStatus';
 export * from './historyEntry';
+export * from './ideasInput';
+export * from './ideasResult';
 export * from './promptVariant';
