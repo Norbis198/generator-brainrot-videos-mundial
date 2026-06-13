@@ -10,6 +10,7 @@ import Projects from "@/pages/Projects";
 import Analytics from "@/pages/Analytics";
 import VideoJobs from "@/pages/VideoJobs";
 import Schedule from "@/pages/Schedule";
+import Help from "@/pages/Help";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/analytics" component={Analytics} />
       <Route path="/video" component={VideoJobs} />
       <Route path="/schedule" component={Schedule} />
+      <Route path="/help" component={Help} />
       <Route component={NotFound} />
     </Switch>
   );

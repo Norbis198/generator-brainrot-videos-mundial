@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, CalendarCheck, Trash2, Download, Check, X,
-  Globe, Edit3, Clock, CheckCircle2, FileDown,
+  Edit3, CheckCircle2, FileDown, AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,10 +18,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Link } from "wouter";
 
 const PLATFORM_LABELS: Record<string, { label: string; emoji: string }> = {
-  tiktok:           { label: "TikTok",           emoji: "🎵" },
-  youtube_shorts:   { label: "YouTube Shorts",   emoji: "▶️" },
-  instagram_reels:  { label: "Instagram Reels",  emoji: "📸" },
-  twitter:          { label: "Twitter / X",      emoji: "𝕏"  },
+  tiktok:          { label: "TikTok",          emoji: "🎵" },
+  youtube_shorts:  { label: "YouTube Shorts",  emoji: "▶️" },
+  instagram_reels: { label: "Instagram Reels", emoji: "📸" },
+  twitter:         { label: "Twitter / X",     emoji: "𝕏"  },
 };
 
 const STATUS_STYLES: Record<string, string> = {
@@ -44,27 +44,43 @@ export default function Schedule() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDate, setEditDate] = useState("");
   const [editPlatform, setEditPlatform] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const { data: items = [], isLoading } = useListScheduleItems();
   const deleteMutation = useDeleteScheduleItem();
   const updateMutation = useUpdateScheduleItem();
 
   const handleDelete = (id: string) => {
+    if (confirmDeleteId !== id) {
+      setConfirmDeleteId(id);
+      return;
+    }
+    setConfirmDeleteId(null);
     deleteMutation.mutate({ id }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListScheduleItemsQueryKey() });
         toast({ title: "Removed from schedule" });
       },
+      onError: () => toast({ title: "Failed to remove", description: "Please try again.", variant: "destructive" }),
     });
   };
 
   const startEdit = (item: any) => {
+    setConfirmDeleteId(null);
     setEditingId(item.id);
     setEditDate(item.scheduledAt.slice(0, 16));
     setEditPlatform(item.platform);
   };
 
   const saveEdit = (id: string) => {
+    if (!editDate) {
+      toast({ title: "Date is required", variant: "destructive" });
+      return;
+    }
+    if (new Date(editDate) <= new Date()) {
+      toast({ title: "Date must be in the future", variant: "destructive" });
+      return;
+    }
     updateMutation.mutate(
       { id, data: { scheduledAt: new Date(editDate).toISOString(), platform: editPlatform as any } },
       {
@@ -73,7 +89,7 @@ export default function Schedule() {
           setEditingId(null);
           toast({ title: "Schedule updated" });
         },
-        onError: () => toast({ title: "Update failed", variant: "destructive" }),
+        onError: () => toast({ title: "Failed to update", description: "Please try again.", variant: "destructive" }),
       }
     );
   };
@@ -86,19 +102,32 @@ export default function Schedule() {
           queryClient.invalidateQueries({ queryKey: getListScheduleItemsQueryKey() });
           toast({ title: "Marked as published ✓" });
         },
+        onError: () => toast({ title: "Failed to update status", description: "Please try again.", variant: "destructive" }),
       }
     );
   };
 
   const exportIcs = () => {
+    if ((items as any[]).length === 0) {
+      toast({ title: "Nothing to export", description: "Add items to the schedule first.", variant: "destructive" });
+      return;
+    }
     window.open("/api/export/schedule.ics", "_blank");
   };
 
   const exportCsv = () => {
+    if ((items as any[]).length === 0) {
+      toast({ title: "Nothing to export", description: "Add items to the schedule first.", variant: "destructive" });
+      return;
+    }
     window.open("/api/export/schedule.csv", "_blank");
   };
 
   const exportJson = () => {
+    if ((items as any[]).length === 0) {
+      toast({ title: "Nothing to export", description: "Add items to the schedule first.", variant: "destructive" });
+      return;
+    }
     downloadFile(JSON.stringify(items, null, 2), "viralpitch-schedule.json", "application/json");
   };
 
@@ -112,6 +141,7 @@ export default function Schedule() {
   const scheduledCount = (items as any[]).filter((i) => i.status === "scheduled").length;
   const publishedCount = (items as any[]).filter((i) => i.status === "published").length;
   const draftCount = (items as any[]).filter((i) => i.status === "draft").length;
+  const isEmpty = (items as any[]).length === 0;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary selection:text-primary-foreground">
@@ -127,13 +157,13 @@ export default function Schedule() {
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button variant="outline" size="sm" onClick={exportIcs}>
+            <Button variant="outline" size="sm" onClick={exportIcs} disabled={isEmpty} title={isEmpty ? "Add items first" : "Export as iCal"}>
               <CalendarCheck className="w-3.5 h-3.5 mr-1.5" /> Export .ics
             </Button>
-            <Button variant="outline" size="sm" onClick={exportCsv}>
+            <Button variant="outline" size="sm" onClick={exportCsv} disabled={isEmpty} title={isEmpty ? "Add items first" : "Export as CSV"}>
               <FileDown className="w-3.5 h-3.5 mr-1.5" /> Export .csv
             </Button>
-            <Button variant="outline" size="sm" onClick={exportJson}>
+            <Button variant="outline" size="sm" onClick={exportJson} disabled={isEmpty} title={isEmpty ? "Add items first" : "Export as JSON"}>
               <Download className="w-3.5 h-3.5 mr-1.5" /> Export .json
             </Button>
             <Button variant="outline" onClick={() => setLocation("/")} size="sm">
@@ -147,8 +177,8 @@ export default function Schedule() {
         {/* Summary stats */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: "Scheduled", count: scheduledCount, color: "text-primary",    border: "border-primary/20" },
-            { label: "Published", count: publishedCount, color: "text-green-400",  border: "border-green-500/20" },
+            { label: "Scheduled", count: scheduledCount, color: "text-primary",         border: "border-primary/20" },
+            { label: "Published", count: publishedCount, color: "text-green-400",        border: "border-green-500/20" },
             { label: "Draft",     count: draftCount,     color: "text-muted-foreground", border: "border-border" },
           ].map(({ label, count, color, border }) => (
             <Card key={label} className={`bg-card/40 border ${border}`}>
@@ -160,15 +190,17 @@ export default function Schedule() {
           ))}
         </div>
 
-        {/* How to add items */}
-        {(items as any[]).length === 0 && (
-          <Card className="bg-card/30 border-border/50">
-            <CardContent className="p-5 text-center space-y-3">
+        {/* Empty state */}
+        {isEmpty && !isLoading && (
+          <Card className="bg-card/30 border-dashed border-border">
+            <CardContent className="p-8 text-center space-y-3">
               <CalendarCheck className="w-8 h-8 mx-auto text-muted-foreground opacity-30" />
               <p className="text-sm font-medium text-white">Nothing scheduled yet</p>
-              <p className="text-xs text-muted-foreground">Generate a content pack and click "Add to Schedule" to queue posts with a date and platform.</p>
+              <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                Generate a content pack and click "Schedule" next to the export buttons to queue a post with a date and platform.
+              </p>
               <Link href="/">
-                <Button variant="outline" size="sm">Go to Generator</Button>
+                <Button variant="outline" size="sm" className="mt-1">Go to Generator</Button>
               </Link>
             </CardContent>
           </Card>
@@ -191,7 +223,9 @@ export default function Schedule() {
                     {dayItems.map((item: any) => {
                       const platform = PLATFORM_LABELS[item.platform] ?? { label: item.platform, emoji: "📱" };
                       const isEditing = editingId === item.id;
+                      const isConfirmingDelete = confirmDeleteId === item.id;
                       const time = new Date(item.scheduledAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+                      const editDateIsPast = editDate && new Date(editDate) <= new Date();
 
                       return (
                         <motion.div key={item.id} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }}>
@@ -211,37 +245,68 @@ export default function Schedule() {
                                   <p className="font-semibold text-white text-sm line-clamp-2">{item.title}</p>
                                   <p className="text-xs text-muted-foreground mt-0.5 italic line-clamp-1">"{item.hook}"</p>
                                 </div>
-                                <div className="flex gap-1 shrink-0">
-                                  {item.status !== "published" && (
+                                <div className="flex gap-1 shrink-0 items-center">
+                                  {item.status !== "published" && !isEditing && (
                                     <>
-                                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-primary" onClick={() => startEdit(item)} title="Edit">
+                                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-primary" onClick={() => startEdit(item)} title="Edit date/platform">
                                         <Edit3 className="w-3 h-3" />
                                       </Button>
-                                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-green-400" onClick={() => markPublished(item.id)} title="Mark published">
+                                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-green-400" onClick={() => markPublished(item.id)} title="Mark as published">
                                         <CheckCircle2 className="w-3 h-3" />
                                       </Button>
                                     </>
                                   )}
-                                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(item.id)} title="Delete">
-                                    <Trash2 className="w-3 h-3" />
-                                  </Button>
+
+                                  {/* Delete / confirm */}
+                                  {isConfirmingDelete ? (
+                                    <div className="flex items-center gap-1 ml-1">
+                                      <Button
+                                        variant="destructive"
+                                        size="sm"
+                                        className="h-7 text-xs px-2"
+                                        onClick={() => handleDelete(item.id)}
+                                        disabled={deleteMutation.isPending}
+                                      >
+                                        Remove
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-7 w-7 p-0 text-muted-foreground"
+                                        onClick={() => setConfirmDeleteId(null)}
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </Button>
+                                    </div>
+                                  ) : (
+                                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(item.id)} title="Remove">
+                                      <Trash2 className="w-3 h-3" />
+                                    </Button>
+                                  )}
                                 </div>
                               </div>
 
                               {/* Hashtags */}
                               {item.hashtags?.length > 0 && (
-                                <p className="text-xs text-muted-foreground/70 line-clamp-1">{(item.hashtags as string[]).slice(0, 6).join(" ")}</p>
+                                <p className="text-xs text-muted-foreground/60 line-clamp-1">{(item.hashtags as string[]).slice(0, 6).join(" ")}</p>
                               )}
 
                               {/* Edit row */}
                               {isEditing && (
                                 <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="flex gap-2 flex-wrap pt-2 border-t border-border/50">
-                                  <input
-                                    type="datetime-local"
-                                    value={editDate}
-                                    onChange={(e) => setEditDate(e.target.value)}
-                                    className="flex-1 min-w-[180px] text-xs bg-background border border-border rounded-md px-2 py-1.5 text-foreground"
-                                  />
+                                  <div className="flex-1 min-w-[180px] space-y-1">
+                                    <input
+                                      type="datetime-local"
+                                      value={editDate}
+                                      onChange={(e) => setEditDate(e.target.value)}
+                                      className={`w-full text-xs bg-background border rounded-md px-2 py-1.5 text-foreground ${editDateIsPast ? "border-destructive" : "border-border"}`}
+                                    />
+                                    {editDateIsPast && (
+                                      <p className="text-xs text-destructive flex items-center gap-1">
+                                        <AlertCircle className="w-3 h-3" /> Must be a future date
+                                      </p>
+                                    )}
+                                  </div>
                                   <select
                                     value={editPlatform}
                                     onChange={(e) => setEditPlatform(e.target.value)}
@@ -251,8 +316,13 @@ export default function Schedule() {
                                       <option key={val} value={val}>{label}</option>
                                     ))}
                                   </select>
-                                  <Button size="sm" className="h-7 text-xs" onClick={() => saveEdit(item.id)} disabled={updateMutation.isPending}>
-                                    <Check className="w-3 h-3 mr-1" /> Save
+                                  <Button
+                                    size="sm"
+                                    className="h-7 text-xs"
+                                    onClick={() => saveEdit(item.id)}
+                                    disabled={updateMutation.isPending || !!editDateIsPast}
+                                  >
+                                    <Check className="w-3 h-3 mr-1" /> {updateMutation.isPending ? "Saving…" : "Save"}
                                   </Button>
                                   <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditingId(null)}>
                                     <X className="w-3 h-3" />

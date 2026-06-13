@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useGenerateContent, useGetHistory, useClearHistory, getGetHistoryQueryKey, useGenerateBatch, useCreateVideoJob, useAddScheduleItem } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Copy, Wand2, History, Zap, Check, AlertCircle, Trash2, Lightbulb, Sparkles, ChevronDown, ChevronUp, Trophy, Download, CalendarDays, FolderOpen, BarChart3, Video, CalendarPlus, CalendarCheck, X } from "lucide-react";
+import { Copy, Wand2, History, Zap, Check, AlertCircle, Trash2, Lightbulb, Sparkles, ChevronDown, ChevronUp, Trophy, Download, CalendarDays, FolderOpen, BarChart3, Video, CalendarPlus, CalendarCheck, X, HelpCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -145,6 +145,8 @@ export default function Home() {
     const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12, 0, 0, 0);
     return d.toISOString().slice(0, 16);
   });
+  // Track which variants were queued this session to prevent duplicates
+  const [queuedThisSession, setQueuedThisSession] = useState<Set<string>>(new Set());
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -179,6 +181,10 @@ export default function Home() {
         if (data.promptVariants && data.promptVariants.length > 0) {
           setActiveVariantId(data.promptVariants[0].type);
         }
+        // Reset panels and session state on each new generation
+        setQueueVariant(null);
+        setSchedulePanel(false);
+        setQueuedThisSession(new Set());
         queryClient.invalidateQueries({ queryKey: getGetHistoryQueryKey() });
         toast({
           title: "Viral pack generated!",
@@ -332,6 +338,9 @@ export default function Home() {
             </Link>
             <Link href="/schedule" className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-blue-400 transition-colors gap-1.5 border border-border px-2.5 py-1.5 rounded-full hover:border-blue-400/50 bg-card">
               <CalendarCheck className="w-3.5 h-3.5" /> Schedule
+            </Link>
+            <Link href="/help" className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors gap-1.5 border border-border px-2.5 py-1.5 rounded-full hover:border-primary/50 bg-card" title="How to use ViralPitch">
+              <HelpCircle className="w-3.5 h-3.5" /> Guide
             </Link>
           </nav>
         </header>
@@ -551,12 +560,21 @@ export default function Home() {
                           </div>
                         </div>
                       </div>
+                      {scheduleDate && new Date(scheduleDate) <= new Date() && (
+                        <p className="text-xs text-destructive flex items-center gap-1.5">
+                          <AlertCircle className="w-3 h-3" /> Please choose a future date and time.
+                        </p>
+                      )}
                       <Button
                         size="sm"
                         className="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs"
-                        disabled={addScheduleItemMutation.isPending}
+                        disabled={addScheduleItemMutation.isPending || (!!scheduleDate && new Date(scheduleDate) <= new Date())}
                         onClick={() => {
                           if (!currentResult) return;
+                          if (scheduleDate && new Date(scheduleDate) <= new Date()) {
+                            toast({ title: "Date must be in the future", variant: "destructive" });
+                            return;
+                          }
                           addScheduleItemMutation.mutate(
                             {
                               data: {
@@ -573,12 +591,12 @@ export default function Home() {
                             },
                             {
                               onSuccess: () => { setSchedulePanel(false); toast({ title: "Scheduled! ✓", description: "View it in the Schedule page." }); },
-                              onError: () => toast({ title: "Schedule failed", variant: "destructive" }),
+                              onError: () => toast({ title: "Failed to schedule", description: "Please check the date and try again.", variant: "destructive" }),
                             }
                           );
                         }}
                       >
-                        <CalendarPlus className="w-3 h-3 mr-1.5" /> Add to Schedule
+                        {addScheduleItemMutation.isPending ? "Scheduling…" : <><CalendarPlus className="w-3 h-3 mr-1.5" /> Add to Schedule</>}
                       </Button>
                     </motion.div>
                   )}
@@ -700,14 +718,26 @@ export default function Home() {
                                 <><Copy className="w-4 h-4 mr-2" /> Copy Prompt</>
                               )}
                             </Button>
-                            <Button
-                              variant="outline"
-                              className="border-purple-500/40 text-purple-400 hover:bg-purple-500/10 hover:border-purple-500/70 shrink-0"
-                              onClick={() => setQueueVariant(queueVariant?.type === activeVariant.type ? null : activeVariant)}
-                              data-testid="button-queue-video"
-                            >
-                              <Video className="w-4 h-4 mr-2" /> Queue
-                            </Button>
+                            {currentResult && queuedThisSession.has(`${currentResult.input}:${activeVariant.type}`) ? (
+                              <Button
+                                variant="outline"
+                                className="border-primary/40 text-primary shrink-0 cursor-default"
+                                disabled
+                                title="Already queued this session"
+                                data-testid="button-queue-video-done"
+                              >
+                                <Check className="w-4 h-4 mr-2" /> Queued
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="outline"
+                                className="border-purple-500/40 text-purple-400 hover:bg-purple-500/10 hover:border-purple-500/70 shrink-0"
+                                onClick={() => setQueueVariant(queueVariant?.type === activeVariant.type ? null : activeVariant)}
+                                data-testid="button-queue-video"
+                              >
+                                <Video className="w-4 h-4 mr-2" /> Queue
+                              </Button>
+                            )}
                           </div>
 
                           {/* Queue Video inline panel */}
@@ -747,8 +777,14 @@ export default function Home() {
                                     createVideoJobMutation.mutate(
                                       { data: { input: currentResult.input, title: currentResult.title, hook: currentResult.hook, promptVariant: queueVariant, platform: queuePlatform as any } },
                                       {
-                                        onSuccess: () => { setQueueVariant(null); toast({ title: "Queued! ✓", description: "Check Video Queue to track progress." }); },
-                                        onError: () => toast({ title: "Queue failed", variant: "destructive" }),
+                                        onSuccess: () => {
+                                          if (currentResult) {
+                                            setQueuedThisSession(prev => new Set([...prev, `${currentResult.input}:${queueVariant.type}`]));
+                                          }
+                                          setQueueVariant(null);
+                                          toast({ title: "Queued! ✓", description: "Check the Video Queue page to track progress." });
+                                        },
+                                        onError: () => toast({ title: "Failed to queue video", description: "Please try again.", variant: "destructive" }),
                                       }
                                     );
                                   }}
