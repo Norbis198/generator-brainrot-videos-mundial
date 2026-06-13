@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AI Viral Football Shorts Generator"
+version = "1.0.0"
+id = "artifacts/football-shorts"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25954
+
+[services.development]
+run = "pnpm --filter @workspace/football-shorts run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/football-shorts", "run", "build" ]
+publicDir = "artifacts/football-shorts/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25954"
+BASE_PATH = "/"

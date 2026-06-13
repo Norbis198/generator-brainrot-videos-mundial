@@ -1,0 +1,49 @@
+[
+  {
+    "id": "1781346828765-2xhljw",
+    "timestamp": "2026-06-13T10:33:48.765Z",
+    "input": "Messi scores a last-minute World Cup final goal",
+    "selectedPrompt": "Messi scores a last-minute World Cup final goal, ultra realistic, football stadium crowd, cinematic lighting, broadcast camera angles, 8k detail, emotional reaction, fast paced action, viral short format, documentary-grade realism, official FIFA World Cup broadcast look, natural fluid motion, authentic crowd wave reactions, pitch-level camera perspective, real stadium atmosphere, journalism-quality sports photography",
+    "promptVariants": [
+      {
+        "type": "cinematic_broadcast",
+        "label": "Cinematic Broadcast",
+        "prompt": "Messi scores a last-minute World Cup final goal, ultra realistic, football stadium crowd, cinematic lighting, broadcast camera angles, 8k detail, emotional reaction, fast paced action, viral short format, ESPN live broadcast style, slow motion instant replay, dramatic sports commentary atmosphere, elite professional sports footage quality, sweeping stadium aerial shots, dynamic zoom cuts, lens flares on stadium lights"
+      },
+      {
+        "type": "viral_brainrot_chaos",
+        "label": "Viral Brainrot Chaos",
+        "prompt": "Messi scores a last-minute World Cup final goal, ultra realistic, football stadium crowd, cinematic lighting, broadcast camera angles, 8k detail, emotional reaction, fast paced action, viral short format, chaotic meme energy, absurd physics-defying moments, surreal internet culture aesthetic, hyperspeed edit cuts, viral short style with shock factor, glitch transitions, dopamine-hit pacing, maximum chaos energy"
+      },
+      {
+        "type": "hyper_realistic_world_cup",
+        "label": "Hyper-Realistic World Cup",
+        "prompt": "Messi scores a last-minute World Cup final goal, ultra realistic, football stadium crowd, cinematic lighting, broadcast camera angles, 8k detail, emotional reaction, fast paced action, viral short format, documentary-grade realism, official FIFA World Cup broadcast look, natural fluid motion, authentic crowd wave reactions, pitch-level camera perspective, real stadium atmosphere, journalism-quality sports photography"
+      }
+    ],
+    "hook": "POV: This happened in a World Cup final...",
+    "title": "Messi vs Ronaldo in the World Cup final nobody forgot",
+    "hashtags": [
+      "#football",
+      "#soccer",
+      "#worldcup",
+      "#shorts",
+      "#viral",
+      "#aivideo",
+      "#sportsedit",
+      "#brainrot",
+      "#messi",
+      "#goat",
+      "#argentina",
+      "#fifa",
+      "#worldcup2026",
+      "#worldcupfinal",
+      "#goal",
+      "#goaaal",
+      "#footballgoal"
+    ],
+    "viralScore": 89,
+    "videoUrl": null,
+    "status": "mock"
+  }
+]

@@ -1,0 +1,483 @@
+Build a production-ready, exportable full-stack web application for generating viral AI football / World Cup short video content ideas.
+
+IMPORTANT:
+This is NOT a Replit-only project.
+The codebase must be clean, portable, and deployable anywhere:
+- VPS
+- Render
+- Railway
+- Vercel (frontend separated if needed)
+- Docker
+- any standard Node.js hosting
+
+The app must be focused ONLY on football / soccer / World Cup viral short-form content.
+Do NOT make it generic.
+
+====================================================
+PROJECT NAME
+====================================================
+
+AI Viral Football Shorts Generator
+
+====================================================
+PRODUCT GOAL
+====================================================
+
+The user enters a simple football-related idea such as:
+- "fan runs onto pitch and scores a goal"
+- "Messi vs Ronaldo in a World Cup final"
+- "goalkeeper scores from his own box"
+- "crazy last-minute goal in World Cup chaos"
+
+The app must transform that idea into a full viral content pack for TikTok / YouTube Shorts:
+
+1. 3 AI video prompt variants
+2. 1 selected best prompt
+3. a hook for the first 1–2 seconds
+4. a clickable title optimized for Shorts
+5. hashtags
+6. a viral score from 0 to 100
+7. an optional video generation placeholder function
+8. local history of the last 10 generations
+
+====================================================
+TECH STACK
+====================================================
+
+Backend:
+- Node.js
+- Express
+- ES Modules
+- REST API
+
+Frontend:
+- Vanilla HTML
+- Vanilla CSS
+- Vanilla JavaScript
+- No React
+- No Vue
+- No Next.js
+- No frontend framework
+
+Storage:
+- JSON file only
+- No database
+
+Startup:
+- must work with:
+  npm install
+  npm start
+
+====================================================
+PROJECT STRUCTURE
+====================================================
+
+/src
+  server.js
+
+  /routes
+    generate.js
+    history.js
+
+  /controllers
+    generateController.js
+    historyController.js
+
+  /services
+    promptEngine.js
+    hookEngine.js
+    titleEngine.js
+    hashtagEngine.js
+    viralScoreEngine.js
+    videoService.js
+    storageService.js
+
+  /utils
+    validation.js
+
+/public
+  index.html
+  app.js
+  styles.css
+
+/data
+  history.json
+
+.env.example
+package.json
+README.md
+
+====================================================
+SERVER REQUIREMENTS
+====================================================
+
+Create src/server.js that:
+- sets up Express
+- parses JSON
+- serves static files from /public
+- mounts API routes
+- handles errors cleanly
+- listens on PORT from environment or defaults to 3000
+
+====================================================
+API ENDPOINTS
+====================================================
+
+POST /api/generate
+GET /api/history
+DELETE /api/history
+
+The generate endpoint must:
+- validate input
+- generate prompt variants
+- generate a hook
+- generate a title
+- generate hashtags
+- calculate viral score
+- call the video service placeholder
+- save the result to history
+- return a clean JSON response
+
+====================================================
+FUNCTION NAMES (IMPORTANT)
+====================================================
+
+Use these exact function names where possible:
+
+In /services/promptEngine.js
+- buildPromptVariants(input)
+- enhancePrompt(input)
+- buildSelectedPrompt(input)
+
+In /services/hookEngine.js
+- generateHook(input)
+
+In /services/titleEngine.js
+- generateTitle(input)
+
+In /services/hashtagEngine.js
+- generateHashtags()
+
+In /services/viralScoreEngine.js
+- calculateViralScore(input)
+
+In /services/videoService.js
+- generateVideo(prompt)
+
+In /services/storageService.js
+- saveEntry(entry)
+- getHistory()
+- clearHistory()
+
+In /controllers/generateController.js
+- handleGenerate(req, res)
+
+In /controllers/historyController.js
+- handleGetHistory(req, res)
+- handleClearHistory(req, res)
+
+In /utils/validation.js
+- validateGenerateInput(input)
+
+====================================================
+PROMPT ENGINE REQUIREMENTS
+====================================================
+
+Every prompt variant must ALWAYS include these core elements:
+- ultra realistic
+- football stadium crowd
+- cinematic lighting
+- broadcast camera angles
+- 8k detail
+- emotional reaction
+- fast paced action
+- viral short format
+
+The app must generate exactly 3 prompt variants:
+
+1) cinematic_broadcast
+   - ESPN / live broadcast style
+   - slow motion replays
+   - dramatic commentary feel
+   - elite sports footage look
+
+2) viral_brainrot_chaos
+   - meme energy
+   - absurd physics
+   - chaotic timing
+   - surreal viral short style
+
+3) hyper_realistic_world_cup
+   - documentary realism
+   - FIFA-style broadcast look
+   - natural motion
+   - authentic crowd reactions
+
+The app must also select the best prompt automatically as selectedPrompt.
+
+====================================================
+HOOK ENGINE REQUIREMENTS
+====================================================
+
+generateHook(input) must return a short, attention-grabbing hook.
+Rules:
+- max 12 words
+- curiosity-driven
+- emotional
+- optimized for first 1–2 seconds
+
+Examples:
+- POV: This happened in a World Cup final...
+- Nobody expected this moment...
+- This 5 seconds changed football forever...
+- This should NOT be possible 💀
+- Wait for the ending...
+
+====================================================
+TITLE ENGINE REQUIREMENTS
+====================================================
+
+generateTitle(input) must return a clickable title.
+Rules:
+- 6 to 12 words
+- emotional or curiosity-driven
+- optimized for Shorts / TikTok / Reels
+
+Examples:
+- This World Cup moment broke football reality...
+- Fan runs onto pitch and scores?!
+- The most insane football moment ever
+- Football just broke reality...
+
+====================================================
+HASHTAG ENGINE REQUIREMENTS
+====================================================
+
+generateHashtags() must always return a useful array of hashtags.
+Always include football-related tags such as:
+- #football
+- #soccer
+- #worldcup
+- #shorts
+- #viral
+- #aivideo
+- #sportsedit
+- #brainrot
+
+====================================================
+VIRAL SCORE ENGINE REQUIREMENTS
+====================================================
+
+calculateViralScore(input) must score the idea from 0 to 100.
+
+Suggested scoring:
+Base score: 40
+
+Add:
++20 if input contains any of:
+- messi
+- ronaldo
+- world cup
+
++15 if input contains any of:
+- goal
+- final
+- last minute
+
++10 if input contains any of:
+- fan
+- chaos
+- impossible
+- crazy
+
++ random 0 to 15
+
+Then clamp between 0 and 100.
+
+====================================================
+VIDEO SERVICE REQUIREMENTS
+====================================================
+
+generateVideo(prompt) must be mock-friendly and API-ready.
+
+Default behavior if no API key exists:
+- return a mock response
+- status = "mock"
+- videoUrl = null
+- include a helpful message
+
+If an API key exists:
+- return a placeholder structure ready to connect to external AI video providers later
+
+This function must be easy to swap later for:
+- Luma
+- Runway
+- Replicate
+- Fal.ai
+- other text-to-video APIs
+
+Do NOT hardcode a specific vendor.
+
+====================================================
+STORAGE REQUIREMENTS
+====================================================
+
+store the last 10 generations in /data/history.json.
+
+History entry should include:
+- timestamp
+- input
+- selectedPrompt
+- promptVariants
+- hook
+- title
+- hashtags
+- viralScore
+- videoUrl
+- status
+
+Rules:
+- keep only the latest 10
+- JSON file persistence
+- simple and reliable file handling
+- no database
+
+====================================================
+VALIDATION REQUIREMENTS
+====================================================
+
+validateGenerateInput(input) must:
+- ensure input exists
+- ensure input is a string
+- trim whitespace
+- reject empty input
+- reject extremely short junk input
+
+Return clear error messages.
+
+====================================================
+FRONTEND REQUIREMENTS
+====================================================
+
+Create a modern, dark, mobile-first UI with a “creator tool” feel.
+
+The interface must include:
+- a large input field for the football idea
+- a Generate button
+- a results section
+- prompt variant tabs or buttons
+- copy buttons for prompt, title, hook, hashtags
+- a visible viral score meter
+- a history panel showing the last 10 generations
+- an examples section with 5 ready-made football prompts
+- loading state
+- error state
+- auto scroll to results after generation
+- dark mode styling by default
+
+UI style:
+- dark background
+- glassmorphism cards
+- neon accents
+- smooth transitions
+- clean spacing
+- mobile-first responsiveness
+
+====================================================
+FRONTEND FUNCTION NAMES
+====================================================
+
+In /public/app.js implement:
+
+- generateContent()
+- loadHistory()
+- renderResults(data)
+- renderHistory(items)
+- selectPromptVariant(index)
+- copyText(value)
+- setLoading(isLoading)
+- showError(message)
+- clearError()
+
+The frontend should:
+- call POST /api/generate
+- fetch history on load
+- allow selecting which prompt variant to use
+- display the selected prompt clearly
+- copy fields to clipboard
+
+====================================================
+API RESPONSE SHAPE
+====================================================
+
+POST /api/generate should return JSON like:
+
+{
+  "input": "string",
+  "selectedPrompt": "string",
+  "promptVariants": ["string", "string", "string"],
+  "hook": "string",
+  "title": "string",
+  "hashtags": ["string"],
+  "viralScore": 87,
+  "videoUrl": null,
+  "status": "mock",
+  "message": "optional string"
+}
+
+====================================================
+CODE QUALITY REQUIREMENTS
+====================================================
+
+- clean modular architecture
+- clear separation of concerns
+- readable function names
+- no duplicated logic
+- no unnecessary abstraction
+- production-style structure
+- comments only where truly useful
+- code must run immediately after npm install
+
+====================================================
+.ENV REQUIREMENTS
+====================================================
+
+Create .env.example with placeholders for:
+- PORT
+- VIDEO_API_KEY
+- VIDEO_PROVIDER
+- any future API config values
+
+====================================================
+README REQUIREMENTS
+====================================================
+
+Include a short README with:
+- how to install
+- how to run
+- how to configure env vars
+- how to deploy
+- how the video API placeholder is meant to be replaced later
+
+====================================================
+IMPORTANT CONTENT RULES
+====================================================
+
+This app must be specifically tailored to:
+- football / soccer
+- World Cup
+- viral sports moments
+- absurd AI brainrot clips
+- short-form video creation
+
+Do not make it broad.
+Do not make it generic.
+Do not add unrelated categories.
+
+====================================================
+FINAL GOAL
+====================================================
+
+Generate the full working codebase with all files implemented and ready to run.
+
+This should feel like a real deployable app for a creator who wants to generate viral football AI shorts quickly.

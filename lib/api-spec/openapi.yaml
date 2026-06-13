@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Viral Football Shorts Generator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: generate
+    description: Content generation
+  - name: history
+    description: Generation history
 paths:
   /healthz:
     get:
@@ -24,6 +28,61 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /generate:
+    post:
+      operationId: generateContent
+      tags: [generate]
+      summary: Generate viral football content pack
+      description: Takes a football idea and returns a full viral content pack
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateInput"
+      responses:
+        "200":
+          description: Generated content pack
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentPack"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /history:
+    get:
+      operationId: getHistory
+      tags: [history]
+      summary: Get generation history
+      description: Returns the last 10 generated content packs
+      responses:
+        "200":
+          description: List of past generations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HistoryEntry"
+    delete:
+      operationId: clearHistory
+      tags: [history]
+      summary: Clear generation history
+      description: Clears all stored generation history
+      responses:
+        "200":
+          description: History cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearResult"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +93,131 @@ components:
       required:
         - status
 
+    GenerateInput:
+      type: object
+      required:
+        - input
+      properties:
+        input:
+          type: string
+          description: Football idea to generate content for
+          minLength: 3
+
+    PromptVariant:
+      type: object
+      required:
+        - type
+        - label
+        - prompt
+      properties:
+        type:
+          type: string
+          description: Variant type identifier
+        label:
+          type: string
+          description: Human-readable label
+        prompt:
+          type: string
+          description: Full generated prompt text
+
+    ContentPack:
+      type: object
+      required:
+        - input
+        - selectedPrompt
+        - promptVariants
+        - hook
+        - title
+        - hashtags
+        - viralScore
+        - status
+      properties:
+        input:
+          type: string
+        selectedPrompt:
+          type: string
+        promptVariants:
+          type: array
+          items:
+            $ref: "#/components/schemas/PromptVariant"
+        hook:
+          type: string
+        title:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        viralScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        videoUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+        message:
+          type: ["string", "null"]
+
+    HistoryEntry:
+      type: object
+      required:
+        - id
+        - timestamp
+        - input
+        - selectedPrompt
+        - promptVariants
+        - hook
+        - title
+        - hashtags
+        - viralScore
+        - status
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        input:
+          type: string
+        selectedPrompt:
+          type: string
+        promptVariants:
+          type: array
+          items:
+            $ref: "#/components/schemas/PromptVariant"
+        hook:
+          type: string
+        title:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        viralScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        videoUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+
+    ClearResult:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
