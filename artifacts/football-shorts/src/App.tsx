@@ -8,6 +8,8 @@ import IdeaFactory from "@/pages/IdeaFactory";
 import Calendar from "@/pages/Calendar";
 import Projects from "@/pages/Projects";
 import Analytics from "@/pages/Analytics";
+import VideoJobs from "@/pages/VideoJobs";
+import Schedule from "@/pages/Schedule";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,6 +28,8 @@ function Router() {
       <Route path="/calendar" component={Calendar} />
       <Route path="/projects" component={Projects} />
       <Route path="/analytics" component={Analytics} />
+      <Route path="/video" component={VideoJobs} />
+      <Route path="/schedule" component={Schedule} />
       <Route component={NotFound} />
     </Switch>
   );

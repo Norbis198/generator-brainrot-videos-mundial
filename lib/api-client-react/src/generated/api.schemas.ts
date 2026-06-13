@@ -214,6 +214,148 @@ export interface ClearResult {
   message: string;
 }
 
+export type VideoJobInputPlatform = typeof VideoJobInputPlatform[keyof typeof VideoJobInputPlatform];
+
+
+export const VideoJobInputPlatform = {
+  runway: 'runway',
+  kling: 'kling',
+  sora: 'sora',
+  luma: 'luma',
+} as const;
+
+export interface VideoJobInput {
+  input: string;
+  title: string;
+  hook: string;
+  promptVariant: PromptVariant;
+  platform: VideoJobInputPlatform;
+}
+
+export type VideoJobPlatform = typeof VideoJobPlatform[keyof typeof VideoJobPlatform];
+
+
+export const VideoJobPlatform = {
+  runway: 'runway',
+  kling: 'kling',
+  sora: 'sora',
+  luma: 'luma',
+} as const;
+
+export type VideoJobStatus = typeof VideoJobStatus[keyof typeof VideoJobStatus];
+
+
+export const VideoJobStatus = {
+  queued: 'queued',
+  processing: 'processing',
+  ready: 'ready',
+  failed: 'failed',
+} as const;
+
+export interface VideoJob {
+  id: string;
+  input: string;
+  title: string;
+  hook: string;
+  promptVariant: PromptVariant;
+  platform: VideoJobPlatform;
+  status: VideoJobStatus;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  progressPercent: number;
+  estimatedSeconds: number;
+  /** @nullable */
+  videoUrl?: string | null;
+  /** @nullable */
+  errorMessage?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ScheduleInputPlatform = typeof ScheduleInputPlatform[keyof typeof ScheduleInputPlatform];
+
+
+export const ScheduleInputPlatform = {
+  tiktok: 'tiktok',
+  youtube_shorts: 'youtube_shorts',
+  instagram_reels: 'instagram_reels',
+  twitter: 'twitter',
+} as const;
+
+export interface ScheduleInput {
+  title: string;
+  hook: string;
+  hashtags: string[];
+  input: string;
+  viralScore: number;
+  promptVariants: PromptVariant[];
+  scheduledAt: string;
+  platform: ScheduleInputPlatform;
+  notes?: string;
+}
+
+export type ScheduleItemPlatform = typeof ScheduleItemPlatform[keyof typeof ScheduleItemPlatform];
+
+
+export const ScheduleItemPlatform = {
+  tiktok: 'tiktok',
+  youtube_shorts: 'youtube_shorts',
+  instagram_reels: 'instagram_reels',
+  twitter: 'twitter',
+} as const;
+
+export type ScheduleItemStatus = typeof ScheduleItemStatus[keyof typeof ScheduleItemStatus];
+
+
+export const ScheduleItemStatus = {
+  draft: 'draft',
+  scheduled: 'scheduled',
+  published: 'published',
+} as const;
+
+export interface ScheduleItem {
+  id: string;
+  title: string;
+  hook: string;
+  hashtags: string[];
+  input: string;
+  viralScore: number;
+  promptVariants: PromptVariant[];
+  scheduledAt: string;
+  platform: ScheduleItemPlatform;
+  status: ScheduleItemStatus;
+  notes: string;
+  createdAt: string;
+}
+
+export type SchedulePatchInputStatus = typeof SchedulePatchInputStatus[keyof typeof SchedulePatchInputStatus];
+
+
+export const SchedulePatchInputStatus = {
+  draft: 'draft',
+  scheduled: 'scheduled',
+  published: 'published',
+} as const;
+
+export type SchedulePatchInputPlatform = typeof SchedulePatchInputPlatform[keyof typeof SchedulePatchInputPlatform];
+
+
+export const SchedulePatchInputPlatform = {
+  tiktok: 'tiktok',
+  youtube_shorts: 'youtube_shorts',
+  instagram_reels: 'instagram_reels',
+  twitter: 'twitter',
+} as const;
+
+export interface SchedulePatchInput {
+  status?: SchedulePatchInputStatus;
+  scheduledAt?: string;
+  platform?: SchedulePatchInputPlatform;
+  notes?: string;
+}
+
 export interface ErrorResponse {
   error: string;
 }

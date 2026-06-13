@@ -20,6 +20,10 @@ tags:
     description: Saved content projects
   - name: analytics
     description: Usage analytics
+  - name: video-jobs
+    description: Video generation job queue
+  - name: schedule
+    description: Content scheduling queue
 
 paths:
   /healthz:
@@ -273,6 +277,233 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ClearResult"
+
+  /video-jobs:
+    post:
+      operationId: createVideoJob
+      tags: [video-jobs]
+      summary: Queue a video generation job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoJobInput"
+      responses:
+        "200":
+          description: Created video job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoJob"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      operationId: listVideoJobs
+      tags: [video-jobs]
+      summary: List all video jobs
+      responses:
+        "200":
+          description: List of video jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VideoJob"
+
+  /video-jobs/{id}:
+    get:
+      operationId: getVideoJob
+      tags: [video-jobs]
+      summary: Get a single video job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Video job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoJob"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteVideoJob
+      tags: [video-jobs]
+      summary: Delete a video job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearResult"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /schedule:
+    post:
+      operationId: addScheduleItem
+      tags: [schedule]
+      summary: Add item to content schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleInput"
+      responses:
+        "200":
+          description: Created schedule item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleItem"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      operationId: listScheduleItems
+      tags: [schedule]
+      summary: List all schedule items
+      responses:
+        "200":
+          description: List of schedule items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduleItem"
+
+  /schedule/{id}:
+    get:
+      operationId: getScheduleItem
+      tags: [schedule]
+      summary: Get a schedule item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Schedule item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleItem"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateScheduleItem
+      tags: [schedule]
+      summary: Update a schedule item (status, date, platform)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchedulePatchInput"
+      responses:
+        "200":
+          description: Updated schedule item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleItem"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteScheduleItem
+      tags: [schedule]
+      summary: Delete a schedule item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearResult"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /export/schedule.ics:
+    get:
+      operationId: exportScheduleIcs
+      tags: [schedule]
+      summary: Export schedule as iCal file
+      responses:
+        "200":
+          description: iCal calendar file
+          content:
+            text/calendar:
+              schema:
+                type: string
+
+  /export/schedule.csv:
+    get:
+      operationId: exportScheduleCsv
+      tags: [schedule]
+      summary: Export schedule as CSV file
+      responses:
+        "200":
+          description: CSV export
+          content:
+            text/csv:
+              schema:
+                type: string
 
 components:
   schemas:
@@ -669,6 +900,176 @@ components:
         success:
           type: boolean
         message:
+          type: string
+
+    VideoJobInput:
+      type: object
+      required:
+        - input
+        - title
+        - hook
+        - promptVariant
+        - platform
+      properties:
+        input:
+          type: string
+        title:
+          type: string
+        hook:
+          type: string
+        promptVariant:
+          $ref: "#/components/schemas/PromptVariant"
+        platform:
+          type: string
+          enum: [runway, kling, sora, luma]
+
+    VideoJob:
+      type: object
+      required:
+        - id
+        - input
+        - title
+        - hook
+        - promptVariant
+        - platform
+        - status
+        - progressPercent
+        - estimatedSeconds
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+        input:
+          type: string
+        title:
+          type: string
+        hook:
+          type: string
+        promptVariant:
+          $ref: "#/components/schemas/PromptVariant"
+        platform:
+          type: string
+          enum: [runway, kling, sora, luma]
+        status:
+          type: string
+          enum: [queued, processing, ready, failed]
+        progressPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        estimatedSeconds:
+          type: integer
+        videoUrl:
+          type: ["string", "null"]
+        errorMessage:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ScheduleInput:
+      type: object
+      required:
+        - title
+        - hook
+        - hashtags
+        - input
+        - viralScore
+        - promptVariants
+        - scheduledAt
+        - platform
+      properties:
+        title:
+          type: string
+        hook:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        input:
+          type: string
+        viralScore:
+          type: integer
+        promptVariants:
+          type: array
+          items:
+            $ref: "#/components/schemas/PromptVariant"
+        scheduledAt:
+          type: string
+          format: date-time
+        platform:
+          type: string
+          enum: [tiktok, youtube_shorts, instagram_reels, twitter]
+        notes:
+          type: string
+
+    ScheduleItem:
+      type: object
+      required:
+        - id
+        - title
+        - hook
+        - hashtags
+        - input
+        - viralScore
+        - promptVariants
+        - scheduledAt
+        - platform
+        - status
+        - notes
+        - createdAt
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        hook:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        input:
+          type: string
+        viralScore:
+          type: integer
+        promptVariants:
+          type: array
+          items:
+            $ref: "#/components/schemas/PromptVariant"
+        scheduledAt:
+          type: string
+          format: date-time
+        platform:
+          type: string
+          enum: [tiktok, youtube_shorts, instagram_reels, twitter]
+        status:
+          type: string
+          enum: [draft, scheduled, published]
+        notes:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    SchedulePatchInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [draft, scheduled, published]
+        scheduledAt:
+          type: string
+          format: date-time
+        platform:
+          type: string
+          enum: [tiktok, youtube_shorts, instagram_reels, twitter]
+        notes:
           type: string
 
     ErrorResponse:

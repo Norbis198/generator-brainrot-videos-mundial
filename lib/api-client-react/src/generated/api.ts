@@ -35,7 +35,12 @@ import type {
   IdeasResult,
   Project,
   ProjectInput,
-  ProjectSummary
+  ProjectSummary,
+  ScheduleInput,
+  ScheduleItem,
+  SchedulePatchInput,
+  VideoJob,
+  VideoJobInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -941,4 +946,820 @@ export const useClearHistory = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getClearHistoryMutationOptions(options));
     }
+
+export const getCreateVideoJobUrl = () => {
+
+
+
+
+  return `/api/video-jobs`
+}
+
+/**
+ * @summary Queue a video generation job
+ */
+export const createVideoJob = async (videoJobInput: VideoJobInput, options?: RequestInit): Promise<VideoJob> => {
+
+  return customFetch<VideoJob>(getCreateVideoJobUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      videoJobInput,)
+  }
+);}
+
+
+
+
+export const getCreateVideoJobMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createVideoJob>>, TError,{data: BodyType<VideoJobInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createVideoJob>>, TError,{data: BodyType<VideoJobInput>}, TContext> => {
+
+const mutationKey = ['createVideoJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createVideoJob>>, {data: BodyType<VideoJobInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createVideoJob(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateVideoJobMutationResult = NonNullable<Awaited<ReturnType<typeof createVideoJob>>>
+    export type CreateVideoJobMutationBody = BodyType<VideoJobInput>
+    export type CreateVideoJobMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Queue a video generation job
+ */
+export const useCreateVideoJob = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createVideoJob>>, TError,{data: BodyType<VideoJobInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createVideoJob>>,
+        TError,
+        {data: BodyType<VideoJobInput>},
+        TContext
+      > => {
+      return useMutation(getCreateVideoJobMutationOptions(options));
+    }
+
+export const getListVideoJobsUrl = () => {
+
+
+
+
+  return `/api/video-jobs`
+}
+
+/**
+ * @summary List all video jobs
+ */
+export const listVideoJobs = async ( options?: RequestInit): Promise<VideoJob[]> => {
+
+  return customFetch<VideoJob[]>(getListVideoJobsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListVideoJobsQueryKey = () => {
+    return [
+    `/api/video-jobs`
+    ] as const;
+    }
+
+
+export const getListVideoJobsQueryOptions = <TData = Awaited<ReturnType<typeof listVideoJobs>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listVideoJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListVideoJobsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listVideoJobs>>> = ({ signal }) => listVideoJobs({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listVideoJobs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListVideoJobsQueryResult = NonNullable<Awaited<ReturnType<typeof listVideoJobs>>>
+export type ListVideoJobsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all video jobs
+ */
+
+export function useListVideoJobs<TData = Awaited<ReturnType<typeof listVideoJobs>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listVideoJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListVideoJobsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetVideoJobUrl = (id: string,) => {
+
+
+
+
+  return `/api/video-jobs/${id}`
+}
+
+/**
+ * @summary Get a single video job
+ */
+export const getVideoJob = async (id: string, options?: RequestInit): Promise<VideoJob> => {
+
+  return customFetch<VideoJob>(getGetVideoJobUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetVideoJobQueryKey = (id: string,) => {
+    return [
+    `/api/video-jobs/${id}`
+    ] as const;
+    }
+
+
+export const getGetVideoJobQueryOptions = <TData = Awaited<ReturnType<typeof getVideoJob>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVideoJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVideoJobQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVideoJob>>> = ({ signal }) => getVideoJob(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVideoJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetVideoJobQueryResult = NonNullable<Awaited<ReturnType<typeof getVideoJob>>>
+export type GetVideoJobQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a single video job
+ */
+
+export function useGetVideoJob<TData = Awaited<ReturnType<typeof getVideoJob>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVideoJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetVideoJobQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getDeleteVideoJobUrl = (id: string,) => {
+
+
+
+
+  return `/api/video-jobs/${id}`
+}
+
+/**
+ * @summary Delete a video job
+ */
+export const deleteVideoJob = async (id: string, options?: RequestInit): Promise<ClearResult> => {
+
+  return customFetch<ClearResult>(getDeleteVideoJobUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteVideoJobMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteVideoJob>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteVideoJob>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['deleteVideoJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteVideoJob>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteVideoJob(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteVideoJobMutationResult = NonNullable<Awaited<ReturnType<typeof deleteVideoJob>>>
+
+    export type DeleteVideoJobMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a video job
+ */
+export const useDeleteVideoJob = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteVideoJob>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteVideoJob>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getDeleteVideoJobMutationOptions(options));
+    }
+
+export const getAddScheduleItemUrl = () => {
+
+
+
+
+  return `/api/schedule`
+}
+
+/**
+ * @summary Add item to content schedule
+ */
+export const addScheduleItem = async (scheduleInput: ScheduleInput, options?: RequestInit): Promise<ScheduleItem> => {
+
+  return customFetch<ScheduleItem>(getAddScheduleItemUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      scheduleInput,)
+  }
+);}
+
+
+
+
+export const getAddScheduleItemMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addScheduleItem>>, TError,{data: BodyType<ScheduleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addScheduleItem>>, TError,{data: BodyType<ScheduleInput>}, TContext> => {
+
+const mutationKey = ['addScheduleItem'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addScheduleItem>>, {data: BodyType<ScheduleInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  addScheduleItem(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddScheduleItemMutationResult = NonNullable<Awaited<ReturnType<typeof addScheduleItem>>>
+    export type AddScheduleItemMutationBody = BodyType<ScheduleInput>
+    export type AddScheduleItemMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add item to content schedule
+ */
+export const useAddScheduleItem = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addScheduleItem>>, TError,{data: BodyType<ScheduleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addScheduleItem>>,
+        TError,
+        {data: BodyType<ScheduleInput>},
+        TContext
+      > => {
+      return useMutation(getAddScheduleItemMutationOptions(options));
+    }
+
+export const getListScheduleItemsUrl = () => {
+
+
+
+
+  return `/api/schedule`
+}
+
+/**
+ * @summary List all schedule items
+ */
+export const listScheduleItems = async ( options?: RequestInit): Promise<ScheduleItem[]> => {
+
+  return customFetch<ScheduleItem[]>(getListScheduleItemsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListScheduleItemsQueryKey = () => {
+    return [
+    `/api/schedule`
+    ] as const;
+    }
+
+
+export const getListScheduleItemsQueryOptions = <TData = Awaited<ReturnType<typeof listScheduleItems>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listScheduleItems>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListScheduleItemsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listScheduleItems>>> = ({ signal }) => listScheduleItems({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listScheduleItems>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListScheduleItemsQueryResult = NonNullable<Awaited<ReturnType<typeof listScheduleItems>>>
+export type ListScheduleItemsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all schedule items
+ */
+
+export function useListScheduleItems<TData = Awaited<ReturnType<typeof listScheduleItems>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listScheduleItems>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListScheduleItemsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetScheduleItemUrl = (id: string,) => {
+
+
+
+
+  return `/api/schedule/${id}`
+}
+
+/**
+ * @summary Get a schedule item
+ */
+export const getScheduleItem = async (id: string, options?: RequestInit): Promise<ScheduleItem> => {
+
+  return customFetch<ScheduleItem>(getGetScheduleItemUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetScheduleItemQueryKey = (id: string,) => {
+    return [
+    `/api/schedule/${id}`
+    ] as const;
+    }
+
+
+export const getGetScheduleItemQueryOptions = <TData = Awaited<ReturnType<typeof getScheduleItem>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScheduleItem>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetScheduleItemQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScheduleItem>>> = ({ signal }) => getScheduleItem(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScheduleItem>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetScheduleItemQueryResult = NonNullable<Awaited<ReturnType<typeof getScheduleItem>>>
+export type GetScheduleItemQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a schedule item
+ */
+
+export function useGetScheduleItem<TData = Awaited<ReturnType<typeof getScheduleItem>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getScheduleItem>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetScheduleItemQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateScheduleItemUrl = (id: string,) => {
+
+
+
+
+  return `/api/schedule/${id}`
+}
+
+/**
+ * @summary Update a schedule item (status, date, platform)
+ */
+export const updateScheduleItem = async (id: string,
+    schedulePatchInput: SchedulePatchInput, options?: RequestInit): Promise<ScheduleItem> => {
+
+  return customFetch<ScheduleItem>(getUpdateScheduleItemUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      schedulePatchInput,)
+  }
+);}
+
+
+
+
+export const getUpdateScheduleItemMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScheduleItem>>, TError,{id: string;data: BodyType<SchedulePatchInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateScheduleItem>>, TError,{id: string;data: BodyType<SchedulePatchInput>}, TContext> => {
+
+const mutationKey = ['updateScheduleItem'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateScheduleItem>>, {id: string;data: BodyType<SchedulePatchInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateScheduleItem(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateScheduleItemMutationResult = NonNullable<Awaited<ReturnType<typeof updateScheduleItem>>>
+    export type UpdateScheduleItemMutationBody = BodyType<SchedulePatchInput>
+    export type UpdateScheduleItemMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a schedule item (status, date, platform)
+ */
+export const useUpdateScheduleItem = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateScheduleItem>>, TError,{id: string;data: BodyType<SchedulePatchInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateScheduleItem>>,
+        TError,
+        {id: string;data: BodyType<SchedulePatchInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateScheduleItemMutationOptions(options));
+    }
+
+export const getDeleteScheduleItemUrl = (id: string,) => {
+
+
+
+
+  return `/api/schedule/${id}`
+}
+
+/**
+ * @summary Delete a schedule item
+ */
+export const deleteScheduleItem = async (id: string, options?: RequestInit): Promise<ClearResult> => {
+
+  return customFetch<ClearResult>(getDeleteScheduleItemUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteScheduleItemMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteScheduleItem>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteScheduleItem>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['deleteScheduleItem'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteScheduleItem>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteScheduleItem(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteScheduleItemMutationResult = NonNullable<Awaited<ReturnType<typeof deleteScheduleItem>>>
+
+    export type DeleteScheduleItemMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a schedule item
+ */
+export const useDeleteScheduleItem = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteScheduleItem>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteScheduleItem>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getDeleteScheduleItemMutationOptions(options));
+    }
+
+export const getExportScheduleIcsUrl = () => {
+
+
+
+
+  return `/api/export/schedule.ics`
+}
+
+/**
+ * @summary Export schedule as iCal file
+ */
+export const exportScheduleIcs = async ( options?: RequestInit): Promise<string> => {
+
+  return customFetch<string>(getExportScheduleIcsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportScheduleIcsQueryKey = () => {
+    return [
+    `/api/export/schedule.ics`
+    ] as const;
+    }
+
+
+export const getExportScheduleIcsQueryOptions = <TData = Awaited<ReturnType<typeof exportScheduleIcs>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportScheduleIcs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportScheduleIcsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportScheduleIcs>>> = ({ signal }) => exportScheduleIcs({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportScheduleIcs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportScheduleIcsQueryResult = NonNullable<Awaited<ReturnType<typeof exportScheduleIcs>>>
+export type ExportScheduleIcsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Export schedule as iCal file
+ */
+
+export function useExportScheduleIcs<TData = Awaited<ReturnType<typeof exportScheduleIcs>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportScheduleIcs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportScheduleIcsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getExportScheduleCsvUrl = () => {
+
+
+
+
+  return `/api/export/schedule.csv`
+}
+
+/**
+ * @summary Export schedule as CSV file
+ */
+export const exportScheduleCsv = async ( options?: RequestInit): Promise<string> => {
+
+  return customFetch<string>(getExportScheduleCsvUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportScheduleCsvQueryKey = () => {
+    return [
+    `/api/export/schedule.csv`
+    ] as const;
+    }
+
+
+export const getExportScheduleCsvQueryOptions = <TData = Awaited<ReturnType<typeof exportScheduleCsv>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportScheduleCsv>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportScheduleCsvQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportScheduleCsv>>> = ({ signal }) => exportScheduleCsv({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportScheduleCsv>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportScheduleCsvQueryResult = NonNullable<Awaited<ReturnType<typeof exportScheduleCsv>>>
+export type ExportScheduleCsvQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Export schedule as CSV file
+ */
+
+export function useExportScheduleCsv<TData = Awaited<ReturnType<typeof exportScheduleCsv>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportScheduleCsv>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportScheduleCsvQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 

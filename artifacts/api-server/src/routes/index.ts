@@ -7,6 +7,8 @@ import ideasRouter from "./ideas.js";
 import calendarRouter from "./calendar.js";
 import projectRouter from "./project.js";
 import analyticsRouter from "./analytics.js";
+import videoJobsRouter from "./videoJobs.js";
+import scheduleRouter from "./schedule.js";
 
 const router: IRouter = Router();
 
@@ -18,5 +20,7 @@ router.use(ideasRouter);
 router.use(calendarRouter);
 router.use(projectRouter);
 router.use(analyticsRouter);
+router.use(videoJobsRouter);
+router.use(scheduleRouter);
 
 export default router;

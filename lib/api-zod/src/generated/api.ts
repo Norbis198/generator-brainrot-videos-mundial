@@ -303,3 +303,257 @@ export const ClearHistoryResponse = zod.object({
 })
 
 
+/**
+ * @summary Queue a video generation job
+ */
+export const CreateVideoJobBody = zod.object({
+  "input": zod.string(),
+  "title": zod.string(),
+  "hook": zod.string(),
+  "promptVariant": zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+}),
+  "platform": zod.enum(['runway', 'kling', 'sora', 'luma'])
+})
+
+export const createVideoJobResponseProgressPercentMin = 0;
+export const createVideoJobResponseProgressPercentMax = 100;
+
+
+
+export const CreateVideoJobResponse = zod.object({
+  "id": zod.string(),
+  "input": zod.string(),
+  "title": zod.string(),
+  "hook": zod.string(),
+  "promptVariant": zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+}),
+  "platform": zod.enum(['runway', 'kling', 'sora', 'luma']),
+  "status": zod.enum(['queued', 'processing', 'ready', 'failed']),
+  "progressPercent": zod.number().min(createVideoJobResponseProgressPercentMin).max(createVideoJobResponseProgressPercentMax),
+  "estimatedSeconds": zod.number(),
+  "videoUrl": zod.string().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List all video jobs
+ */
+export const listVideoJobsResponseProgressPercentMin = 0;
+export const listVideoJobsResponseProgressPercentMax = 100;
+
+
+
+export const ListVideoJobsResponseItem = zod.object({
+  "id": zod.string(),
+  "input": zod.string(),
+  "title": zod.string(),
+  "hook": zod.string(),
+  "promptVariant": zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+}),
+  "platform": zod.enum(['runway', 'kling', 'sora', 'luma']),
+  "status": zod.enum(['queued', 'processing', 'ready', 'failed']),
+  "progressPercent": zod.number().min(listVideoJobsResponseProgressPercentMin).max(listVideoJobsResponseProgressPercentMax),
+  "estimatedSeconds": zod.number(),
+  "videoUrl": zod.string().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListVideoJobsResponse = zod.array(ListVideoJobsResponseItem)
+
+
+/**
+ * @summary Get a single video job
+ */
+export const GetVideoJobParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getVideoJobResponseProgressPercentMin = 0;
+export const getVideoJobResponseProgressPercentMax = 100;
+
+
+
+export const GetVideoJobResponse = zod.object({
+  "id": zod.string(),
+  "input": zod.string(),
+  "title": zod.string(),
+  "hook": zod.string(),
+  "promptVariant": zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+}),
+  "platform": zod.enum(['runway', 'kling', 'sora', 'luma']),
+  "status": zod.enum(['queued', 'processing', 'ready', 'failed']),
+  "progressPercent": zod.number().min(getVideoJobResponseProgressPercentMin).max(getVideoJobResponseProgressPercentMax),
+  "estimatedSeconds": zod.number(),
+  "videoUrl": zod.string().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a video job
+ */
+export const DeleteVideoJobParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeleteVideoJobResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Add item to content schedule
+ */
+export const AddScheduleItemBody = zod.object({
+  "title": zod.string(),
+  "hook": zod.string(),
+  "hashtags": zod.array(zod.string()),
+  "input": zod.string(),
+  "viralScore": zod.number(),
+  "promptVariants": zod.array(zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+})),
+  "scheduledAt": zod.coerce.date(),
+  "platform": zod.enum(['tiktok', 'youtube_shorts', 'instagram_reels', 'twitter']),
+  "notes": zod.string().optional()
+})
+
+export const AddScheduleItemResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "hook": zod.string(),
+  "hashtags": zod.array(zod.string()),
+  "input": zod.string(),
+  "viralScore": zod.number(),
+  "promptVariants": zod.array(zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+})),
+  "scheduledAt": zod.coerce.date(),
+  "platform": zod.enum(['tiktok', 'youtube_shorts', 'instagram_reels', 'twitter']),
+  "status": zod.enum(['draft', 'scheduled', 'published']),
+  "notes": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List all schedule items
+ */
+export const ListScheduleItemsResponseItem = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "hook": zod.string(),
+  "hashtags": zod.array(zod.string()),
+  "input": zod.string(),
+  "viralScore": zod.number(),
+  "promptVariants": zod.array(zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+})),
+  "scheduledAt": zod.coerce.date(),
+  "platform": zod.enum(['tiktok', 'youtube_shorts', 'instagram_reels', 'twitter']),
+  "status": zod.enum(['draft', 'scheduled', 'published']),
+  "notes": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListScheduleItemsResponse = zod.array(ListScheduleItemsResponseItem)
+
+
+/**
+ * @summary Get a schedule item
+ */
+export const GetScheduleItemParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetScheduleItemResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "hook": zod.string(),
+  "hashtags": zod.array(zod.string()),
+  "input": zod.string(),
+  "viralScore": zod.number(),
+  "promptVariants": zod.array(zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+})),
+  "scheduledAt": zod.coerce.date(),
+  "platform": zod.enum(['tiktok', 'youtube_shorts', 'instagram_reels', 'twitter']),
+  "status": zod.enum(['draft', 'scheduled', 'published']),
+  "notes": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a schedule item (status, date, platform)
+ */
+export const UpdateScheduleItemParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateScheduleItemBody = zod.object({
+  "status": zod.enum(['draft', 'scheduled', 'published']).optional(),
+  "scheduledAt": zod.coerce.date().optional(),
+  "platform": zod.enum(['tiktok', 'youtube_shorts', 'instagram_reels', 'twitter']).optional(),
+  "notes": zod.string().optional()
+})
+
+export const UpdateScheduleItemResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "hook": zod.string(),
+  "hashtags": zod.array(zod.string()),
+  "input": zod.string(),
+  "viralScore": zod.number(),
+  "promptVariants": zod.array(zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+})),
+  "scheduledAt": zod.coerce.date(),
+  "platform": zod.enum(['tiktok', 'youtube_shorts', 'instagram_reels', 'twitter']),
+  "status": zod.enum(['draft', 'scheduled', 'published']),
+  "notes": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a schedule item
+ */
+export const DeleteScheduleItemParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeleteScheduleItemResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
