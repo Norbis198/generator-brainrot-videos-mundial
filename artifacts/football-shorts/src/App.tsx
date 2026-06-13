@@ -5,6 +5,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import IdeaFactory from "@/pages/IdeaFactory";
+import Calendar from "@/pages/Calendar";
+import Projects from "@/pages/Projects";
+import Analytics from "@/pages/Analytics";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,6 +23,9 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/ideas" component={IdeaFactory} />
+      <Route path="/calendar" component={Calendar} />
+      <Route path="/projects" component={Projects} />
+      <Route path="/analytics" component={Analytics} />
       <Route component={NotFound} />
     </Switch>
   );

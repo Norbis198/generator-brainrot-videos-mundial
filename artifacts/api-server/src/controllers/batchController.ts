@@ -12,8 +12,8 @@ export async function handleGenerateBatch(req: Request, res: Response): Promise<
   }
 
   const parsedCount = Number(count);
-  if (!Number.isInteger(parsedCount) || parsedCount < 1 || parsedCount > 20) {
-    res.status(400).json({ error: "count must be an integer between 1 and 20." });
+  if (!Number.isInteger(parsedCount) || parsedCount < 1 || parsedCount > 100) {
+    res.status(400).json({ error: "count must be an integer between 1 and 100." });
     return;
   }
 

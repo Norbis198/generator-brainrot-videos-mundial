@@ -56,6 +56,17 @@ export default function IdeaFactory() {
 
   const ideas = generateIdeas.data?.ideas || [];
 
+  const CATEGORIES = [
+    { label: "World Cup", value: "World Cup" },
+    { label: "Champions League", value: "Champions League" },
+    { label: "Messi", value: "Messi" },
+    { label: "Ronaldo", value: "Ronaldo" },
+    { label: "Goalkeepers", value: "Goalkeepers" },
+    { label: "Crazy Goals", value: "Crazy Goals" },
+    { label: "Football Brainrot", value: "Football Brainrot" },
+    { label: "Penalties", value: "Penalties" },
+  ];
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col overflow-hidden selection:bg-primary selection:text-primary-foreground">
       <header className="p-6 border-b border-border bg-card/50 backdrop-blur sticky top-0 z-10">
@@ -91,6 +102,20 @@ export default function IdeaFactory() {
               className="relative bg-card border-border h-14 text-lg focus-visible:ring-primary placeholder:text-muted-foreground/50 font-medium"
               data-testid="input-topic"
             />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <span className="text-xs text-muted-foreground uppercase tracking-wider py-1.5 font-semibold shrink-0">Category:</span>
+            {CATEGORIES.map(({ label, value }) => (
+              <button
+                key={value}
+                onClick={() => setTopic(value)}
+                className={`text-xs px-3 py-1 rounded-full transition-colors border font-medium ${topic === value ? "bg-primary/20 text-primary border-primary/50" : "bg-secondary hover:bg-primary/10 hover:text-primary text-secondary-foreground border-border hover:border-primary/30"}`}
+                data-testid={`button-category-${value.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 pt-4">

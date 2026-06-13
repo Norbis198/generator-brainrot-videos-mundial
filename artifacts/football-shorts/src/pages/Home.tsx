@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useGenerateContent, useGetHistory, useClearHistory, getGetHistoryQueryKey, useGenerateBatch } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Copy, Wand2, History, Zap, Check, AlertCircle, Trash2, Lightbulb, Sparkles, ChevronDown, ChevronUp, Trophy } from "lucide-react";
+import { Copy, Wand2, History, Zap, Check, AlertCircle, Trash2, Lightbulb, Sparkles, ChevronDown, ChevronUp, Trophy, Download, CalendarDays, FolderOpen, BarChart3 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +11,14 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Link } from "wouter";
+
+function downloadFile(content: string, filename: string, type: string) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
 
 const EXAMPLE_PROMPTS = [
   "fan runs onto pitch and scores a goal",
@@ -125,7 +133,7 @@ export default function Home() {
   
   // Batch Generator states
   const [showBatch, setShowBatch] = useState(false);
-  const [batchCount, setBatchCount] = useState<number>(5);
+  const [batchCount, setBatchCount] = useState<number>(10);
   const [batchSort, setBatchSort] = useState<"score" | "brainrot" | "cinematic">("score");
 
   const { toast } = useToast();
@@ -210,6 +218,37 @@ export default function Home() {
     }, 2000);
   };
 
+  const exportResult = (format: "json" | "txt" | "md") => {
+    if (!currentResult) return;
+    const ts = Date.now();
+    if (format === "json") {
+      downloadFile(JSON.stringify(currentResult, null, 2), `viralpitch-${ts}.json`, "application/json");
+    } else if (format === "txt") {
+      const lines = [
+        `HOOK: ${currentResult.hook}`,
+        `TITLE: ${currentResult.title}`,
+        `VIRAL SCORE: ${currentResult.viralScore}/100`,
+        `HASHTAGS: ${currentResult.hashtags.join(" ")}`,
+        "",
+        "PROMPTS:",
+        ...currentResult.promptVariants.map((v: any) => `\n[${v.label}]\n${v.prompt}`),
+      ];
+      downloadFile(lines.join("\n"), `viralpitch-${ts}.txt`, "text/plain");
+    } else {
+      const lines = [
+        `# ${currentResult.title}`,
+        "",
+        `**Hook:** ${currentResult.hook}`,
+        `**Viral Score:** ${currentResult.viralScore}/100`,
+        `**Hashtags:** ${currentResult.hashtags.join(" ")}`,
+        "",
+        "## Prompts",
+        ...currentResult.promptVariants.map((v: any) => `\n### ${v.label}\n\`\`\`\n${v.prompt}\n\`\`\``),
+      ];
+      downloadFile(lines.join("\n"), `viralpitch-${ts}.md`, "text/markdown");
+    }
+  };
+
   const handleClearHistory = () => {
     clearHistoryMutation.mutate(undefined, {
       onSuccess: () => {
@@ -263,9 +302,20 @@ export default function Home() {
               <p className="text-xs text-muted-foreground uppercase tracking-widest font-semibold">AI Shorts Generator</p>
             </div>
           </div>
-          <Link href="/ideas" className="flex items-center text-sm font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors gap-2 border border-border px-3 py-1.5 rounded-full hover:border-primary/50 bg-card">
-            <Lightbulb className="w-4 h-4" /> Idea Factory
-          </Link>
+          <nav className="flex items-center gap-2 flex-wrap">
+            <Link href="/ideas" className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors gap-1.5 border border-border px-2.5 py-1.5 rounded-full hover:border-primary/50 bg-card">
+              <Lightbulb className="w-3.5 h-3.5" /> Ideas
+            </Link>
+            <Link href="/calendar" className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors gap-1.5 border border-border px-2.5 py-1.5 rounded-full hover:border-primary/50 bg-card">
+              <CalendarDays className="w-3.5 h-3.5" /> Calendar
+            </Link>
+            <Link href="/projects" className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors gap-1.5 border border-border px-2.5 py-1.5 rounded-full hover:border-primary/50 bg-card">
+              <FolderOpen className="w-3.5 h-3.5" /> Projects
+            </Link>
+            <Link href="/analytics" className="flex items-center text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors gap-1.5 border border-border px-2.5 py-1.5 rounded-full hover:border-primary/50 bg-card">
+              <BarChart3 className="w-3.5 h-3.5" /> Analytics
+            </Link>
+          </nav>
         </header>
 
         <main className="flex-1 p-6 md:p-8 max-w-4xl mx-auto w-full flex flex-col gap-8">
@@ -340,7 +390,7 @@ export default function Home() {
                 <div className="bg-card/50 border border-border p-4 rounded-xl space-y-4">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex gap-2">
-                      {[5, 10, 20].map(count => (
+                      {[10, 20, 50, 100].map(count => (
                         <Button
                           key={count}
                           variant={batchCount === count ? "default" : "outline"}
@@ -423,6 +473,14 @@ export default function Home() {
                     <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Viral Potential</p>
                     <ScoreMeter score={currentResult.viralScore} />
                   </div>
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  <span className="text-xs text-muted-foreground uppercase tracking-wider py-1.5 font-semibold">Export:</span>
+                  {(["json", "txt", "md"] as const).map((fmt) => (
+                    <Button key={fmt} variant="outline" size="sm" className="h-7 text-xs uppercase tracking-wider" onClick={() => exportResult(fmt)}>
+                      <Download className="w-3 h-3 mr-1" /> {fmt}
+                    </Button>
+                  ))}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -58,7 +58,7 @@ export const GenerateContentResponse = zod.object({
  */
 export const generateBatchBodyInputMin = 3;
 
-export const generateBatchBodyCountMax = 20;
+export const generateBatchBodyCountMax = 100;
 
 
 
@@ -109,6 +109,158 @@ export const GenerateIdeasResponse = zod.object({
   "topic": zod.string(),
   "count": zod.number(),
   "ideas": zod.array(zod.string())
+})
+
+
+/**
+ * Generates a 7 or 30 day football content calendar with 3 ideas per day
+ * @summary Generate a content calendar
+ */
+export const generateCalendarBodyTopicMin = 2;
+
+
+
+export const GenerateCalendarBody = zod.object({
+  "topic": zod.string().min(generateCalendarBodyTopicMin).describe('Football topic for the content calendar'),
+  "days": zod.union([zod.literal(7),zod.literal(30)]).describe('Number of days for the calendar plan')
+})
+
+export const GenerateCalendarResponse = zod.object({
+  "topic": zod.string(),
+  "days": zod.number(),
+  "startDate": zod.string(),
+  "calendar": zod.array(zod.object({
+  "day": zod.number(),
+  "date": zod.string(),
+  "ideas": zod.array(zod.string())
+}))
+})
+
+
+/**
+ * Generates 50 complete content packs and saves them as a named project
+ * @summary Generate a full content project
+ */
+export const generateProjectBodyNameMin = 2;
+
+export const generateProjectBodyInputMin = 3;
+
+export const generateProjectBodyCountMax = 100;
+
+
+
+export const GenerateProjectBody = zod.object({
+  "name": zod.string().min(generateProjectBodyNameMin).describe('Project name'),
+  "input": zod.string().min(generateProjectBodyInputMin).describe('Football idea to generate packs for'),
+  "count": zod.number().min(1).max(generateProjectBodyCountMax).optional().describe('Number of packs to generate (default 50)')
+})
+
+export const generateProjectResponsePacksItemViralScoreMin = 0;
+export const generateProjectResponsePacksItemViralScoreMax = 100;
+
+
+
+export const GenerateProjectResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "input": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "packCount": zod.number(),
+  "packs": zod.array(zod.object({
+  "title": zod.string(),
+  "hook": zod.string(),
+  "hashtags": zod.array(zod.string()),
+  "promptVariants": zod.array(zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+})),
+  "viralScore": zod.number().min(generateProjectResponsePacksItemViralScoreMin).max(generateProjectResponsePacksItemViralScoreMax),
+  "rankExplanation": zod.string()
+}))
+})
+
+
+/**
+ * Returns all saved content projects (without full pack data)
+ * @summary List saved projects
+ */
+export const GetProjectsResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "input": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "packCount": zod.number()
+})
+export const GetProjectsResponse = zod.array(GetProjectsResponseItem)
+
+
+/**
+ * Returns a single project with all pack data
+ * @summary Get a single project
+ */
+export const GetProjectParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getProjectResponsePacksItemViralScoreMin = 0;
+export const getProjectResponsePacksItemViralScoreMax = 100;
+
+
+
+export const GetProjectResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "input": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "packCount": zod.number(),
+  "packs": zod.array(zod.object({
+  "title": zod.string(),
+  "hook": zod.string(),
+  "hashtags": zod.array(zod.string()),
+  "promptVariants": zod.array(zod.object({
+  "type": zod.string().describe('Variant type identifier'),
+  "label": zod.string().describe('Human-readable label'),
+  "prompt": zod.string().describe('Full generated prompt text')
+})),
+  "viralScore": zod.number().min(getProjectResponsePacksItemViralScoreMin).max(getProjectResponsePacksItemViralScoreMax),
+  "rankExplanation": zod.string()
+}))
+})
+
+
+/**
+ * Deletes a saved project by ID
+ * @summary Delete a project
+ */
+export const DeleteProjectParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeleteProjectResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * Returns keyword frequency, highest scoring ideas, and top categories
+ * @summary Get usage analytics
+ */
+export const GetAnalyticsResponse = zod.object({
+  "totalGenerated": zod.number(),
+  "topKeywords": zod.array(zod.object({
+  "keyword": zod.string(),
+  "count": zod.number()
+})),
+  "highestScoringIdeas": zod.array(zod.object({
+  "idea": zod.string(),
+  "score": zod.number()
+})),
+  "topCategories": zod.array(zod.object({
+  "category": zod.string(),
+  "count": zod.number()
+}))
 })
 
 

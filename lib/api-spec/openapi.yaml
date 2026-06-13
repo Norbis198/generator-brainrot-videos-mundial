@@ -14,6 +14,13 @@ tags:
     description: Content generation
   - name: history
     description: Generation history
+  - name: calendar
+    description: Content calendar planning
+  - name: projects
+    description: Saved content projects
+  - name: analytics
+    description: Usage analytics
+
 paths:
   /healthz:
     get:
@@ -107,6 +114,138 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /generate-calendar:
+    post:
+      operationId: generateCalendar
+      tags: [calendar]
+      summary: Generate a content calendar
+      description: Generates a 7 or 30 day football content calendar with 3 ideas per day
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalendarInput"
+      responses:
+        "200":
+          description: Generated content calendar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalendarResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /generate-project:
+    post:
+      operationId: generateProject
+      tags: [projects]
+      summary: Generate a full content project
+      description: Generates 50 complete content packs and saves them as a named project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "200":
+          description: Generated and saved project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects:
+    get:
+      operationId: getProjects
+      tags: [projects]
+      summary: List saved projects
+      description: Returns all saved content projects (without full pack data)
+      responses:
+        "200":
+          description: List of saved projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectSummary"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get a single project
+      description: Returns a single project with all pack data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project with full pack data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete a project
+      description: Deletes a saved project by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearResult"
+        "404":
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analytics:
+    get:
+      operationId: getAnalytics
+      tags: [analytics]
+      summary: Get usage analytics
+      description: Returns keyword frequency, highest scoring ideas, and top categories
+      responses:
+        "200":
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsData"
+
   /history:
     get:
       operationId: getHistory
@@ -169,7 +308,7 @@ components:
           type: integer
           description: Number of variations to generate
           minimum: 1
-          maximum: 20
+          maximum: 100
 
     IdeasInput:
       type: object
@@ -186,6 +325,41 @@ components:
           description: Number of ideas to generate
           minimum: 1
           maximum: 50
+
+    CalendarInput:
+      type: object
+      required:
+        - topic
+        - days
+      properties:
+        topic:
+          type: string
+          description: Football topic for the content calendar
+          minLength: 2
+        days:
+          type: integer
+          description: Number of days for the calendar plan
+          enum: [7, 30]
+
+    ProjectInput:
+      type: object
+      required:
+        - name
+        - input
+      properties:
+        name:
+          type: string
+          description: Project name
+          minLength: 2
+        input:
+          type: string
+          description: Football idea to generate packs for
+          minLength: 3
+        count:
+          type: integer
+          description: Number of packs to generate (default 50)
+          minimum: 1
+          maximum: 100
 
     PromptVariant:
       type: object
@@ -287,6 +461,144 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BatchPackItem"
+
+    CalendarDay:
+      type: object
+      required:
+        - day
+        - date
+        - ideas
+      properties:
+        day:
+          type: integer
+        date:
+          type: string
+        ideas:
+          type: array
+          items:
+            type: string
+
+    CalendarResult:
+      type: object
+      required:
+        - topic
+        - days
+        - startDate
+        - calendar
+      properties:
+        topic:
+          type: string
+        days:
+          type: integer
+        startDate:
+          type: string
+        calendar:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarDay"
+
+    ProjectSummary:
+      type: object
+      required:
+        - id
+        - name
+        - input
+        - createdAt
+        - packCount
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        input:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        packCount:
+          type: integer
+
+    Project:
+      type: object
+      required:
+        - id
+        - name
+        - input
+        - createdAt
+        - packCount
+        - packs
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        input:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        packCount:
+          type: integer
+        packs:
+          type: array
+          items:
+            $ref: "#/components/schemas/BatchPackItem"
+
+    KeywordCount:
+      type: object
+      required:
+        - keyword
+        - count
+      properties:
+        keyword:
+          type: string
+        count:
+          type: integer
+
+    CategoryCount:
+      type: object
+      required:
+        - category
+        - count
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+
+    ScoredIdea:
+      type: object
+      required:
+        - idea
+        - score
+      properties:
+        idea:
+          type: string
+        score:
+          type: integer
+
+    AnalyticsData:
+      type: object
+      required:
+        - totalGenerated
+        - topKeywords
+        - highestScoringIdeas
+        - topCategories
+      properties:
+        totalGenerated:
+          type: integer
+        topKeywords:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeywordCount"
+        highestScoringIdeas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoredIdea"
+        topCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
 
     IdeasResult:
       type: object

@@ -15,7 +15,7 @@ export interface BatchInput {
   /**
      * Number of variations to generate
      * @minimum 1
-     * @maximum 20
+     * @maximum 100
      */
   count: number;
 }

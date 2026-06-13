@@ -26,7 +26,7 @@ export interface BatchInput {
   /**
      * Number of variations to generate
      * @minimum 1
-     * @maximum 20
+     * @maximum 100
      */
   count: number;
 }
@@ -43,6 +43,46 @@ export interface IdeasInput {
      * @maximum 50
      */
   count: number;
+}
+
+/**
+ * Number of days for the calendar plan
+ */
+export type CalendarInputDays = typeof CalendarInputDays[keyof typeof CalendarInputDays];
+
+
+export const CalendarInputDays = {
+  NUMBER_7: 7,
+  NUMBER_30: 30,
+} as const;
+
+export interface CalendarInput {
+  /**
+     * Football topic for the content calendar
+     * @minLength 2
+     */
+  topic: string;
+  /** Number of days for the calendar plan */
+  days: CalendarInputDays;
+}
+
+export interface ProjectInput {
+  /**
+     * Project name
+     * @minLength 2
+     */
+  name: string;
+  /**
+     * Football idea to generate packs for
+     * @minLength 3
+     */
+  input: string;
+  /**
+     * Number of packs to generate (default 50)
+     * @minimum 1
+     * @maximum 100
+     */
+  count?: number;
 }
 
 export interface PromptVariant {
@@ -90,6 +130,58 @@ export interface BatchResult {
   input: string;
   count: number;
   packs: BatchPackItem[];
+}
+
+export interface CalendarDay {
+  day: number;
+  date: string;
+  ideas: string[];
+}
+
+export interface CalendarResult {
+  topic: string;
+  days: number;
+  startDate: string;
+  calendar: CalendarDay[];
+}
+
+export interface ProjectSummary {
+  id: string;
+  name: string;
+  input: string;
+  createdAt: string;
+  packCount: number;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  input: string;
+  createdAt: string;
+  packCount: number;
+  packs: BatchPackItem[];
+}
+
+export interface KeywordCount {
+  keyword: string;
+  count: number;
+}
+
+export interface CategoryCount {
+  category: string;
+  count: number;
+}
+
+export interface ScoredIdea {
+  idea: string;
+  score: number;
+}
+
+export interface AnalyticsData {
+  totalGenerated: number;
+  topKeywords: KeywordCount[];
+  highestScoringIdeas: ScoredIdea[];
+  topCategories: CategoryCount[];
 }
 
 export interface IdeasResult {

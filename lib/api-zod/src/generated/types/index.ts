@@ -6,9 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './analyticsData';
 export * from './batchInput';
 export * from './batchPackItem';
 export * from './batchResult';
+export * from './calendarDay';
+export * from './calendarInput';
+export * from './calendarInputDays';
+export * from './calendarResult';
+export * from './categoryCount';
 export * from './clearResult';
 export * from './contentPack';
 export * from './errorResponse';
@@ -17,4 +23,9 @@ export * from './healthStatus';
 export * from './historyEntry';
 export * from './ideasInput';
 export * from './ideasResult';
+export * from './keywordCount';
+export * from './project';
+export * from './projectInput';
+export * from './projectSummary';
 export * from './promptVariant';
+export * from './scoredIdea';
